@@ -122,6 +122,12 @@ export default function Layout({ children }: LayoutProps) {
                   View Source
                 </a>
               </div>
+              <p className="text-xs">
+                このサイトは Google アナリティクスでアクセスを計測しています。
+                <Link to="/privacy" className="link text-primary-600 hover:text-primary-700 font-medium">
+                  アクセス解析について
+                </Link>
+              </p>
             </div>
           </div>
         </div>

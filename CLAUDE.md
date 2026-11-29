@@ -47,6 +47,11 @@ This is a static blog built as a React SPA with a custom Markdown processing pip
 - An article can open with a tweet-style card (`<figure class="tweet-card">`, nested `.tweet-card--quoted` for a quoted post); styles live in `src/index.css` under `@layer utilities` because typography's `prose` rules override anything in `@layer components`
 - Policy: the turns are published verbatim. Only ChatGPT display tokens are stripped and third-party identifying details are anonymized; no summarizing or rewording of turns. The Markdown source is also copied to `dist/articles/.../slug.md` so the raw log stays readable by people and machines
 
+### Access Analytics (Google Analytics 4)
+- `src/analytics.ts` loads the Google tag only when the hostname is `blog.lsklab.com`; dev and preview send nothing. Only GA's automatic events are collected (no custom events)
+- GA side: account `lsklab`, property `letsspeak's Tech Blog`, stream `blog.lsklab.com`, measurement ID `G-EF9WNS88ZT`
+- The reader-facing notice is `/privacy` (`src/pages/Privacy.tsx`), linked from the footer. When what is measured changes, update that page in the same change
+
 ### Tech Stack
 - React 18 + TypeScript + Vite
 - Tailwind CSS with Typography plugin
