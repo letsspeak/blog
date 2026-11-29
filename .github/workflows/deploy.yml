@@ -39,17 +39,20 @@ jobs:
         
     - name: Deploy to S3
       run: |
+        # ハッシュの付かないファイル（HTML、記事一覧の JSON、画像）は、ブラウザには毎回確かめさせる
+        # （max-age=0）。CloudFront は 1 時間持ってよい（s-maxage）。デプロイのたびに無効化している。
+        # こうしないと、記事を足しても読者のブラウザに古い記事一覧が 1 時間残る
         # dist/posts/ は記事ごとのカード用ページ（拡張子なしの HTML）。
         # sync に任せると Content-Type が付かないので、下で text/html を指定して上げる
         aws s3 sync dist/ s3://blog-lsklab-com --delete \
-          --cache-control "max-age=3600" \
+          --cache-control "max-age=0, s-maxage=3600" \
           --exclude "*.css" --exclude "*.js" --exclude "posts/*"
         aws s3 sync dist/ s3://blog-lsklab-com --delete \
           --cache-control "max-age=31536000" \
           --exclude "posts/*" --include "*.css" --include "*.js"
         aws s3 cp dist/posts/ s3://blog-lsklab-com/posts/ --recursive \
           --content-type "text/html; charset=utf-8" \
-          --cache-control "max-age=3600"
+          --cache-control "max-age=0, s-maxage=3600"
         
     - name: Invalidate CloudFront
       run: |
