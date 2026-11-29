@@ -1,0 +1,32 @@
+# このブログ（blog.lsklab.com）を pulse につなぐための定義。
+# 形の決まりは pulse の資料「プロダクトを pulse につなぐ手引き」。取り込むのは pulse の担当（products/blog.yml として）。
+# 書いたのはブログを担当する Claude Code（2026-11-30）。何を数えるかは本人が決める。
+# ブログのコードは変えない。GA が自動で集めるものだけを使う。
+schema: 1
+id: blog                     # 変えない。pulse の側でのファイルの名前と同じにする
+name: letsspeak's Tech Blog
+url: https://blog.lsklab.com/
+since: 2026-11-29            # この日から集める。GA を入れた日
+timezone: Asia/Tokyo         # 1 日の区切り。GA のプロパティと同じ（作るときに日本にした）
+sources:
+  ga: { type: ga4, property: "566145954" }   # アカウント「lsklab」のプロパティ「letsspeak's Tech Blog」
+common: ga                   # 共通の項目（人数、新しい人、訪問、開かれた回数、流入元、端末）
+default_source: ga
+
+items:                       # 毎日ためる「もとの値」
+  # 記事ごとの開かれた回数（本人の決定、2026-11-30。見たいのはこれだけ）。
+  # この形は、ブログの側で決めたもの。2026-11-30 の時点の pulse にはまだない種類なので、pulse の側で対応してもらう。
+  #   dimension: GA にもとからある項目の名前（param と違い、GA への登録は要らない）
+  #   match:     この正規表現に合う中身だけを、中身ごとに数える。合わないもの（トップ、/privacy など）は「その他」にまとめる
+  #   values を書かない: 記事は増えていくので、中身を定義に並べない。出てきた中身をそのまま鍵にする
+  # 記事のページの pagePath は /posts/YYYY-MM/<slug>（クエリは付かない）
+  article_views: { label: 記事ごとの開かれた回数, unit: 回, type: count_by, event: page_view,
+                   dimension: pagePath, match: "^/posts/" }
+
+derived:                     # ためない。見るときに計算する
+  views_per_user: { label: 1 人あたりの開いた回数, type: ratio, of: page_views, per: users, digits: 1 }
+
+dashboard:
+  headline: [users, page_views, new_users]   # いちばん上に出す。3 つまで
+  charts:   [users, page_views]
+  # article_views は、記事ごとの表（回数の多い順）で見たい。出し方は pulse の側に任せる
