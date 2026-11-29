@@ -105,7 +105,7 @@ tags: [tag1, tag2, tag3]
 任意で `description`（カードと検索結果に出る説明文）と `image`（カードの画像。`/images/...` のパス）を書けます。書かなければ、説明は最初の段落、画像は本文の最初の画像になります。
 
 ### SNS のカード（OGP）
-X や Slack に記事の URL を貼ったときのカードは、ビルドで作る記事ごとのページ（`dist/posts/YYYY-MM/<slug>`）から読まれます。公開の前に、このファイルの `og:title`、`og:description`、`og:image` を見て確かめてください。本文に画像がある記事は大きいカード、ない記事はアイコンの小さいカードになります。
+X や Slack に記事の URL を貼ったときのカードは、ビルドで作る記事ごとのページ（`dist/posts/YYYY-MM/<slug>`）から読まれます。公開の前に、このファイルの `og:title`、`og:description`、`og:image` を見て確かめてください。本文に画像のない記事は、ブログ共通の画像（`public/images/og-default.jpg`）のカードになります。
 
 ## 📸 画像をブログ記事に貼る方法
 

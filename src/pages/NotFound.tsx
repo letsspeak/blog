@@ -46,7 +46,6 @@ export default function NotFound() {
           </h2>
           <div className="space-y-2 text-sm text-neutral-600">
             <p>• <Link to="/" className="link">最新の記事一覧</Link>をご確認ください</p>
-            <p>• サイト内検索機能は現在開発中です</p>
             <p>• 技術的な問題の場合は、しばらく時間をおいて再度アクセスしてください</p>
           </div>
         </div>

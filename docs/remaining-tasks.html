@@ -146,15 +146,10 @@
     <p><span class="label">背景:</span>現状はサイト名・説明文・README が「Tech Blog」前提になっている。2026-11-29 からプロダクトの紹介記事も載せ始めたので、サイト名の見直しは GA のプロパティ名（letsspeak&apos;s Tech Blog）と <code>/privacy</code> のタイトルにも及ぶ。</p>
     <ul>
       <li>サイト名と説明文（<code>src/components/Layout.tsx</code>、<code>src/pages/Home.tsx</code>、<code>index.html</code> の title とカード用の説明、<code>scripts/build-articles.ts</code> の <code>SITE_NAME</code>）を見直す。</li>
-      <li>トップの紹介文が「主に Web 開発、React、TypeScript、AWS などについて書いています」のままで、いまの記事（プロダクトの紹介、AI との対話、進め方）と合っていない。サイト名より先に、ここだけ直してもよい。</li>
+      <li>トップの紹介文は 2026-11-29 に「作ったものの紹介、AI との対話ログ、開発の進め方について書いています。」に直した。見出しの「Tech Blog」とサイト名はそのまま。</li>
       <li>front-matter の <code>tags</code> に加えて <code>category</code> を導入し、トップで分類・絞り込みできるようにする（<code>scripts/build-articles.ts</code> と <code>posts-index.json</code> の拡張）。</li>
       <li>README と CLAUDE.md の「技術ブログ」の記述を更新する。</li>
     </ul>
-  </section>
-
-  <section class="task" data-id="og-default-image">
-    <header><input type="checkbox"><h3>カード用の既定の画像（1200×630）を用意する</h3><span class="badge b3">P3</span></header>
-    <p>記事ごとのカード（OGP）は 2026-11-29 に対応した。本文に画像のない記事（AI 対話の全部と、トップページ）は、いまはアイコンの小さいカード（<code>summary</code>）になる。ブログ共通の横長の画像を 1 枚用意し、<code>scripts/build-articles.ts</code> の <code>FALLBACK_IMAGE</code> と <code>index.html</code> を差し替えれば大きいカードにできる。画像は Codex に発注し、本人に見せてから使う。</p>
   </section>
 
   <section class="task" data-id="search-console">
@@ -177,7 +172,7 @@
     <ul>
       <li>チャッピーの暫定アイコンが青系でパレットから浮いている。キャラクター本格化のときに色を合わせる。</li>
       <li>サイト名「letsspeak&apos;s Tech Blog」と説明文は「技術以外も扱う」タスクで見直す。</li>
-      <li>404 ページの見た目を新しい基調で確認する。「サイト内検索機能は現在開発中です」の一文は、予定がなければ外す。</li>
+      <li>404 ページは 2026-11-29 に新しい基調で確認済み（「サイト内検索機能は現在開発中です」の一文は外した）。</li>
       <li>見出しの明朝は OS のフォントに依存している（macOS: ヒラギノ明朝、Windows: 游明朝）。環境差が気になれば Noto Serif JP を Web フォントで読み込む。</li>
     </ul>
   </section>
@@ -221,6 +216,7 @@
   <section class="task done"><header><input type="checkbox" checked disabled><h3>robots.txt と sitemap.xml を追加（Google Search Console への登録は本人の作業として残る）</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>npm audit fix で moderate 7 件を解消（0 件）</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>README を GA、カード、キャッシュ、鍵の入れ替えに合わせて更新</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>カード用の既定の画像を用意（Codex に発注、本人が確認）。画像のない記事とトップも大きいカードに。トップの紹介文を今の内容に合わせた</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>AI 対話「ガチャのキャッシュ」はお蔵入りに決定</h3><span class="badge bd">DONE</span></header></section>
 
   <h2>完了済み（2026-10-23）</h2>

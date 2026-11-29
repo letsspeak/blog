@@ -49,7 +49,7 @@ This is a static blog built as a React SPA with a custom Markdown processing pip
 
 ### Share Cards (OGP)
 - Crawlers (X, Slack, LINE) do not run JavaScript, so `scripts/build-articles.ts` writes one page per article to `dist/posts/YYYY-MM/<slug>` (no extension): `dist/index.html` with the block between `<!-- head:start -->` and `<!-- head:end -->` replaced by that article's title, description, canonical URL and OGP tags
-- Description: front-matter `description`, else the first paragraph. Image: front-matter `image`, else the first image in the body (speaker avatars and SVG are skipped). With an image the card is `summary_large_image`; without one it falls back to the avatar and `summary`
+- Description: front-matter `description`, else the first paragraph. Image: front-matter `image`, else the first image in the body (speaker avatars and SVG are skipped). Every card is `summary_large_image`; an article without an image falls back to the shared `public/images/og-default.jpg`
 - The deploy workflow uploads `dist/posts/` separately with `Content-Type: text/html` because the files have no extension. Keep `posts/*` excluded from the two `aws s3 sync` calls
 - Before publishing an article, check its card tags in `dist/posts/...` (title, description, image)
 

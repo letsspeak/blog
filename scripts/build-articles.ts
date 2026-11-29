@@ -126,7 +126,7 @@ const SITE_URL = "https://blog.lsklab.com";
 const SITE_NAME = "letsspeak's Tech Blog";
 const SHELL = "dist/index.html";
 const SHARE_DST = "dist/posts";
-const FALLBACK_IMAGE = "/images/characters/letsspeak.png";
+const FALLBACK_IMAGE = "/images/og-default.jpg"; // 本文に画像のない記事とトップで使う、ブログ共通の横長の画像
 
 type ShareInfo = { rel: string; slug: string; title: string; date: string; description: string; image: string | null };
 
@@ -179,7 +179,7 @@ async function writeSharePages(infos: ShareInfo[]): Promise<void> {
       `<meta property="og:url" content="${url}" />`,
       `<meta property="og:image" content="${escapeAttr(absImage)}" />`,
       `<meta property="og:locale" content="ja_JP" />`,
-      `<meta name="twitter:card" content="${info.image ? "summary_large_image" : "summary"}" />`,
+      `<meta name="twitter:card" content="summary_large_image" />`,
     ].join("\n    ");
     const outDir = path.join(SHARE_DST, info.rel);
     await fs.mkdir(outDir, { recursive: true });

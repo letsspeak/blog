@@ -55,8 +55,7 @@ export default function Home() {
           Tech Blog
         </h1>
         <p className="text-lg text-neutral-600 leading-relaxed">
-          技術的な学びや開発の記録を残していく場所です。
-          主にWeb開発、React、TypeScript、AWSなどについて書いています。
+          作ったものの紹介、AI との対話ログ、開発の進め方について書いています。
         </p>
       </div>
 
