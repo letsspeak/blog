@@ -61,6 +61,7 @@
     <tr><td>デプロイ</td><td class="ok">2026-11-29 に push 済み。Actions 成功、本番に新しいコードと記事が出ているのを確認</td></tr>
     <tr><td>アクセス解析</td><td class="ok">Google アナリティクス 4 を 2026-11-29 に導入。本番からのアクセスが GA のリアルタイム画面に届くのを確認</td></tr>
     <tr><td>記事</td><td class="ok">公開中 10 本（通常の記事 5 本、AI 対話 5 本）</td></tr>
+    <tr><td>デプロイ用の鍵</td><td class="ok">2026-11-29 に入れ替え済み。次の入れ替えの目安は 2027-11</td></tr>
     <tr><td>gh CLI</td><td class="ok">再認証済み。Secrets 3 件の設定を確認</td></tr>
     <tr><td><code>npm run build</code> / <code>lint</code> / <code>typecheck</code></td><td class="ok">すべて成功</td></tr>
     <tr><td>依存関係</td><td class="ok">Vite 8 / React 19 / react-router 7 / Tailwind 4（CSS ファースト設定） / marked 18 / ESLint 9.39。npm audit は 2026-11-29 時点で moderate 7 件（lint 用の開発依存のみ。下のタスク参照）</td></tr>
@@ -68,21 +69,6 @@
   </table>
 
   <h2>未完了</h2>
-
-  <section class="task" data-id="iam-rotate">
-    <header><input type="checkbox"><h3>デプロイ用 IAM アクセスキーのローテーション（期限: 2026-11-30、最優先）</h3><span class="badge b1">P1</span></header>
-    <p><span class="label">状況（2026-11-29）:</span>未着手。期限は翌日。鍵の発行は本人が行う（Claude Code は鍵を作らない、見ない）。</p>
-    <p><span class="label">背景:</span>GitHub Secrets の <code>AWS_ACCESS_KEY_ID</code> / <code>AWS_SECRET_ACCESS_KEY</code> は 2025-06-16 に設定されてから更新されていない。</p>
-    <p><span class="label">手順:</span></p>
-    <ul>
-      <li>IAM コンソールでデプロイ用ユーザーに新しいアクセスキーを発行する（古いキーはまだ残す）。</li>
-      <li><code>gh secret set AWS_ACCESS_KEY_ID -R letsspeak/blog</code> と <code>gh secret set AWS_SECRET_ACCESS_KEY -R letsspeak/blog</code> で新しい値を登録する（値は標準入力から渡し、履歴やこのファイルに残さない）。</li>
-      <li>空コミットか記事更新で Actions を 1 回走らせ、S3 同期と CloudFront 無効化が成功することを確認する。</li>
-      <li>古いキーを「無効化」し、数日問題がなければ削除する。</li>
-    </ul>
-    <p><span class="label">確認:</span><code>gh secret list -R letsspeak/blog</code> の更新日時が新しくなっていること。</p>
-  </section>
-
 
   <section class="task" data-id="gomoku-article-image">
     <header><input type="checkbox"><h3>無限五目並べの記事に、対局中の盤面の画像を足す（任意）</h3><span class="badge b3">P3</span></header>
@@ -208,6 +194,7 @@
   <section class="task done"><header><input type="checkbox" checked disabled><h3>Google アナリティクス 4 を導入（GA の lsklab アカウントにプロパティを追加、本番のホストでだけ計測）</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>読者向けの「アクセス解析について」のページ（/privacy）と、フッターの案内を追加</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>記事「無限五目並べを公開しました」を公開（対話以外の記事は 2025-07 以来）</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>デプロイ用 IAM アクセスキーを入れ替え（新しい鍵でデプロイを確認し、2025-06 の古い鍵を削除）。次からは <code>scripts/rotate-deploy-key.sh</code> の status → create → デプロイ確認 → delete-old</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>記事「LifeLoopOps を提唱しました」を公開（Muse のまとめは連絡板で受け取り。未公開のプロダクト名、勤務の記録、第三者の名前は載せていない）</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>記事ごとのカード（OGP）に対応。X などに記事の URL を貼ると、タイトル、説明、画像が出る</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>AI 対話「ガチャのキャッシュ」はお蔵入りに決定</h3><span class="badge bd">DONE</span></header></section>
