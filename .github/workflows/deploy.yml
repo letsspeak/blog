@@ -39,12 +39,17 @@ jobs:
         
     - name: Deploy to S3
       run: |
+        # dist/posts/ は記事ごとのカード用ページ（拡張子なしの HTML）。
+        # sync に任せると Content-Type が付かないので、下で text/html を指定して上げる
         aws s3 sync dist/ s3://blog-lsklab-com --delete \
           --cache-control "max-age=3600" \
-          --exclude "*.css" --exclude "*.js"
+          --exclude "*.css" --exclude "*.js" --exclude "posts/*"
         aws s3 sync dist/ s3://blog-lsklab-com --delete \
           --cache-control "max-age=31536000" \
-          --include "*.css" --include "*.js"
+          --exclude "posts/*" --include "*.css" --include "*.js"
+        aws s3 cp dist/posts/ s3://blog-lsklab-com/posts/ --recursive \
+          --content-type "text/html; charset=utf-8" \
+          --cache-control "max-age=3600"
         
     - name: Invalidate CloudFront
       run: |

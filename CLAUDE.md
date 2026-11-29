@@ -47,6 +47,12 @@ This is a static blog built as a React SPA with a custom Markdown processing pip
 - An article can open with a tweet-style card (`<figure class="tweet-card">`, nested `.tweet-card--quoted` for a quoted post); styles live in `src/index.css` under `@layer utilities` because typography's `prose` rules override anything in `@layer components`
 - Policy: the turns are published verbatim. Only ChatGPT display tokens are stripped and third-party identifying details are anonymized; no summarizing or rewording of turns. The Markdown source is also copied to `dist/articles/.../slug.md` so the raw log stays readable by people and machines
 
+### Share Cards (OGP)
+- Crawlers (X, Slack, LINE) do not run JavaScript, so `scripts/build-articles.ts` writes one page per article to `dist/posts/YYYY-MM/<slug>` (no extension): `dist/index.html` with the block between `<!-- head:start -->` and `<!-- head:end -->` replaced by that article's title, description, canonical URL and OGP tags
+- Description: front-matter `description`, else the first paragraph. Image: front-matter `image`, else the first image in the body (speaker avatars and SVG are skipped). With an image the card is `summary_large_image`; without one it falls back to the avatar and `summary`
+- The deploy workflow uploads `dist/posts/` separately with `Content-Type: text/html` because the files have no extension. Keep `posts/*` excluded from the two `aws s3 sync` calls
+- Before publishing an article, check its card tags in `dist/posts/...` (title, description, image)
+
 ### Access Analytics (Google Analytics 4)
 - `src/analytics.ts` loads the Google tag only when the hostname is `blog.lsklab.com`; dev and preview send nothing. Only GA's automatic events are collected (no custom events)
 - GA side: account `lsklab`, property `letsspeak's Tech Blog`, stream `blog.lsklab.com`, measurement ID `G-EF9WNS88ZT`

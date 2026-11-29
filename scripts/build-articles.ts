@@ -117,10 +117,81 @@ function renderDialogue(content: string, speakers: Record<string, { name: string
   return out.join("\n");
 }
 
+// ---- SNS のカード（OGP）用の、記事ごとのページ ----
+// X などのクローラーは JavaScript を動かさないので、記事の URL に置く HTML そのものに
+// タイトル、説明、画像を書いておく必要がある。dist/index.html の head の一部を記事の内容に
+// 差し替えたものを、記事の URL と同じパス（拡張子なし）に書き出す。中身は同じ SPA なので、
+// 人が開いたときの動きは変わらない。拡張子がないので、S3 へはデプロイ時に text/html を指定して上げる。
+const SITE_URL = "https://blog.lsklab.com";
+const SITE_NAME = "letsspeak's Tech Blog";
+const SHELL = "dist/index.html";
+const SHARE_DST = "dist/posts";
+const FALLBACK_IMAGE = "/images/characters/letsspeak.png";
+
+type ShareInfo = { rel: string; slug: string; title: string; description: string; image: string | null };
+
+function escapeAttr(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// 記事の冒頭の文章から説明文を作る（ツイート風カードと、対話の発言より前だけを見る）
+function describe(html: string): string {
+  const lead = html.replace(/<figure[\s\S]*?<\/figure>/g, "").split('<div class="dialogue-turn')[0];
+  const firstPara = lead.match(/<p>([\s\S]*?)<\/p>/g) ?? [];
+  const text = firstPara
+    .map(p => p.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim())
+    .filter(t => t.length >= 20)[0] ?? "";
+  return text.length > 110 ? `${text.slice(0, 109)}…` : text;
+}
+
+// 記事の中の最初の画像（発言者のアイコンと SVG は除く）
+function firstImage(html: string): string | null {
+  for (const m of html.matchAll(/<img[^>]+src="([^"]+)"/g)) {
+    const src = m[1];
+    if (src.startsWith("/images/characters/") || /\.svg(\?|$)/.test(src)) continue;
+    return src;
+  }
+  return null;
+}
+
+async function writeSharePages(infos: ShareInfo[]): Promise<void> {
+  let shell: string;
+  try {
+    shell = await fs.readFile(SHELL, "utf8");
+  } catch {
+    return; // vite build の前（npm run dev など）は書き出さない
+  }
+  const block = /<!-- head:start[\s\S]*?<!-- head:end -->/;
+  if (!block.test(shell)) throw new Error(`${SHELL} に head:start / head:end の目印がありません`);
+  for (const info of infos) {
+    const url = `${SITE_URL}/posts/${info.rel}/${info.slug}`;
+    const image = info.image ?? FALLBACK_IMAGE;
+    const absImage = image.startsWith("http") ? image : `${SITE_URL}${image}`;
+    const description = info.description || `${SITE_NAME} の記事`;
+    const head = [
+      `<title>${escapeAttr(info.title)} | ${SITE_NAME}</title>`,
+      `<meta name="description" content="${escapeAttr(description)}" />`,
+      `<link rel="canonical" href="${url}" />`,
+      `<meta property="og:type" content="article" />`,
+      `<meta property="og:site_name" content="${escapeAttr(SITE_NAME)}" />`,
+      `<meta property="og:title" content="${escapeAttr(info.title)}" />`,
+      `<meta property="og:description" content="${escapeAttr(description)}" />`,
+      `<meta property="og:url" content="${url}" />`,
+      `<meta property="og:image" content="${escapeAttr(absImage)}" />`,
+      `<meta property="og:locale" content="ja_JP" />`,
+      `<meta name="twitter:card" content="${info.image ? "summary_large_image" : "summary"}" />`,
+    ].join("\n    ");
+    const outDir = path.join(SHARE_DST, info.rel);
+    await fs.mkdir(outDir, { recursive: true });
+    await fs.writeFile(path.join(outDir, info.slug), shell.replace(block, () => head));
+  }
+}
+
 (async () => {
   try {
     const mdFiles = (await walk(SRC)).filter(f => f.endsWith(".md"));
     const index: PostMeta[] = [];
+    const shareInfos: ShareInfo[] = [];
 
     await fs.mkdir(DST, { recursive: true });
     await fs.mkdir(DEV_DST, { recursive: true });
@@ -163,6 +234,13 @@ function renderDialogue(content: string, speakers: Record<string, { name: string
           });
         }
         index.push(meta);
+        shareInfos.push({
+          rel,
+          slug,
+          title: meta.title,
+          description: data.description ? String(data.description) : describe(html),
+          image: data.image ? String(data.image) : firstImage(html),
+        });
       } catch (error) {
         console.error(`Error processing file ${file}:`, error);
       }
@@ -170,6 +248,7 @@ function renderDialogue(content: string, speakers: Record<string, { name: string
 
     await fs.writeFile(INDEX, JSON.stringify(index, null, 2));
     await fs.writeFile(DEV_INDEX, JSON.stringify(index, null, 2));
+    await writeSharePages(shareInfos);
     console.log(`Successfully processed ${mdFiles.length} markdown files`);
   } catch (error) {
     console.error("Fatal error:", error);
