@@ -70,7 +70,7 @@
   </table>
 
   <h2>未完了</h2>
-  <p class="meta">上から、内容を作るもの、サイトの手直し、上流待ちと任意のもの、の順。期限のあるものと P1 のものはない。</p>
+  <p class="meta">上から、内容を作るもの、サイトの手直し、上流待ちと任意のもの、の順。期限のあるものと P1 のものはない。本人の判断を待っているのは、試し書きの記事の扱い、サイト名、カテゴリの切り方、チャッピーのビジュアルの方向性の 4 つ。Claude Code だけで進められるのは、AI 対話の次の 1 本（TSMC 2nm）をプレビューに出すこと。</p>
 
   <h3 class="group">内容を作る</h3>
 
@@ -187,6 +187,15 @@
     </ul>
   </section>
 
+  <section class="task" data-id="lsklab-com-crosslink">
+    <header><input type="checkbox"><h3>lsklab.com の更新が済んだら、ブログとの行き来を確かめる</h3><span class="badge b3">P3</span></header>
+    <p>2026-11-29 に、lsklab.com（別リポジトリ、別の担当）へ GA の導入と、LifeLoopOps・無限五目並べの公開の反映を引き継いだ。引き継ぎの文書は <code>drafts/handover/</code>（git 管理外）。作業は向こうで進行中。</p>
+    <ul>
+      <li>向こうの更新が公開されたら、lsklab.com からブログの記事へのリンクが開けるか、ブログのフッターや記事から lsklab.com へ案内する場所が要るかを見る。</li>
+      <li>サイト名を見直すとき（上の「技術以外のテーマも扱えるブログにする」）は、lsklab.com での見せ方と揃える。</li>
+    </ul>
+  </section>
+
   <h3 class="group">上流待ち、任意</h3>
 
   <section class="task" data-id="eslint10">
@@ -202,6 +211,7 @@
   <section class="task" data-id="gh-purge">
     <header><input type="checkbox"><h3>GitHub Support に旧コミットの purge を依頼する（任意）</h3><span class="badge b3">P3</span></header>
     <p><span class="label">背景:</span>2026-10-23 に AWS アカウント ID を含むファイルを履歴から除去して force push したが、旧コミットは GitHub 上で SHA 直打ちならガベージコレクションまで閲覧できる。ID は秘密情報ではないため必須ではない。</p>
+    <p><span class="label">状況（2026-11-29）:</span>本人に経緯を説明した。やる、やらないはまだ決まっていない。デプロイ用の鍵は同じ日に入れ替えたので、古い履歴に残っているのは秘密でない ID だけ。</p>
     <p><span class="label">対応:</span>GitHub Support に「履歴を書き換えたので到達不能なコミットを purge してほしい」と依頼する。他マシンに古い clone があれば pull ではなく clone し直す。</p>
   </section>
 
@@ -217,6 +227,7 @@
   <section class="task done"><header><input type="checkbox" checked disabled><h3>npm audit fix で moderate 7 件を解消（0 件）</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>README を GA、カード、キャッシュ、鍵の入れ替えに合わせて更新</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>カード用の既定の画像を用意（Codex に発注、本人が確認）。画像のない記事とトップも大きいカードに。トップの紹介文を今の内容に合わせた</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>lsklab.com の担当へ、GA の導入と公開の反映についての引き継ぎ文書を渡した</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>AI 対話「ガチャのキャッシュ」はお蔵入りに決定</h3><span class="badge bd">DONE</span></header></section>
 
   <h2>完了済み（2026-10-23）</h2>
