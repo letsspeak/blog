@@ -145,6 +145,7 @@
     <header><input type="checkbox"><h3>技術以外のテーマも扱えるブログにする</h3><span class="badge b2">P2</span></header>
     <p><span class="label">背景:</span>現状はサイト名・説明文・README が「Tech Blog」前提になっている。2026-11-29 からプロダクトの紹介記事も載せ始めたので、サイト名の見直しは GA のプロパティ名（letsspeak&apos;s Tech Blog）と <code>/privacy</code> のタイトルにも及ぶ。</p>
     <ul>
+      <li>サイト名を変えるときは、lsklab.com（表記は「lskLab」）での見せ方と揃える。</li>
       <li>サイト名と説明文（<code>src/components/Layout.tsx</code>、<code>src/pages/Home.tsx</code>、<code>index.html</code> の title とカード用の説明、<code>scripts/build-articles.ts</code> の <code>SITE_NAME</code>）を見直す。</li>
       <li>トップの紹介文は 2026-11-29 に「作ったものの紹介、AI との対話ログ、開発の進め方について書いています。」に直した。見出しの「Tech Blog」とサイト名はそのまま。</li>
       <li>front-matter の <code>tags</code> に加えて <code>category</code> を導入し、トップで分類・絞り込みできるようにする（<code>scripts/build-articles.ts</code> と <code>posts-index.json</code> の拡張）。</li>
@@ -187,15 +188,6 @@
     </ul>
   </section>
 
-  <section class="task" data-id="lsklab-com-crosslink">
-    <header><input type="checkbox"><h3>lsklab.com の更新が済んだら、ブログとの行き来を確かめる</h3><span class="badge b3">P3</span></header>
-    <p>2026-11-29 に、lsklab.com（別リポジトリ、別の担当）へ GA の導入と、LifeLoopOps・無限五目並べの公開の反映を引き継いだ。引き継ぎの文書は <code>drafts/handover/</code>（git 管理外）。作業は向こうで進行中。</p>
-    <ul>
-      <li>向こうの更新が公開されたら、lsklab.com からブログの記事へのリンクが開けるか、ブログのフッターや記事から lsklab.com へ案内する場所が要るかを見る。</li>
-      <li>サイト名を見直すとき（上の「技術以外のテーマも扱えるブログにする」）は、lsklab.com での見せ方と揃える。</li>
-    </ul>
-  </section>
-
   <h3 class="group">上流待ち、任意</h3>
 
   <section class="task" data-id="eslint10">
@@ -228,6 +220,7 @@
   <section class="task done"><header><input type="checkbox" checked disabled><h3>README を GA、カード、キャッシュ、鍵の入れ替えに合わせて更新</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>カード用の既定の画像を用意（Codex に発注、本人が確認）。画像のない記事とトップも大きいカードに。トップの紹介文を今の内容に合わせた</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>lsklab.com の担当へ、GA の導入と公開の反映についての引き継ぎ文書を渡した</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>フッターに lsklab.com へのリンクを追加（lsklab.com の担当からの依頼）。lsklab.com 側は GA の導入と、無限五目並べ・LifeLoopOps の掲載が済み、ブログ記事 2 本へのリンクが開けるのを確認</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>AI 対話「ガチャのキャッシュ」はお蔵入りに決定</h3><span class="badge bd">DONE</span></header></section>
 
   <h2>完了済み（2026-10-23）</h2>
