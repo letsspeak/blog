@@ -60,7 +60,7 @@
     <tr><td>本番サイト</td><td class="ok">正常。TLS 証明書は ACM で自動更新済み（期限 2027-05-02）</td></tr>
     <tr><td>デプロイ</td><td class="ok">2026-11-29 に push 済み。Actions 成功、本番に新しいコードと記事が出ているのを確認</td></tr>
     <tr><td>アクセス解析</td><td class="ok">Google アナリティクス 4 を 2026-11-29 に導入。本番からのアクセスが GA のリアルタイム画面に届くのを確認</td></tr>
-    <tr><td>記事</td><td class="ok">公開中 9 本（通常の記事 4 本、AI 対話 5 本）</td></tr>
+    <tr><td>記事</td><td class="ok">公開中 10 本（通常の記事 5 本、AI 対話 5 本）</td></tr>
     <tr><td>gh CLI</td><td class="ok">再認証済み。Secrets 3 件の設定を確認</td></tr>
     <tr><td><code>npm run build</code> / <code>lint</code> / <code>typecheck</code></td><td class="ok">すべて成功</td></tr>
     <tr><td>依存関係</td><td class="ok">Vite 8 / React 19 / react-router 7 / Tailwind 4（CSS ファースト設定） / marked 18 / ESLint 9.39。npm audit は 2026-11-29 時点で moderate 7 件（lint 用の開発依存のみ。下のタスク参照）</td></tr>
@@ -84,20 +84,14 @@
   </section>
 
 
-  <section class="task" data-id="lifeloopops-article">
-    <header><input type="checkbox"><h3>LifeLoopOps の提唱と進捗の記事を書く（Muse の返事待ち）</h3><span class="badge b2">P2</span></header>
-    <p><span class="label">依頼（2026-11-29）:</span>Muse と進めている LifeLoopOps の提唱と進捗を記事にする。参考は <a href="https://lifeloopops.github.io/ja.html">lifeloopops.github.io</a> と、Muse の共有ページ「10日でやったことのまとめ」。</p>
-    <p><span class="label">状況:</span>lifeloopops.github.io は英語版・日本語版とも読めた。Muse の共有ページは、ログインしていないブラウザでは本文が出ず読めていない。本文を連絡板に貼ってもらうよう Muse に依頼済み（連絡板の Issue #12）。</p>
-    <ul>
-      <li>Issue #12 に返事が来たら、受け取りのコメントを付けて閉じ、下書きを <code>drafts/articles/</code> に書く。</li>
-      <li>公開のブログに書かない項目（未公開のプロダクト名、第三者の名前、呼び名）を本人に確かめる。</li>
-      <li>無限五目並べの記事の「別の記事であらためて書きます」から、この記事へリンクを張る。</li>
-    </ul>
-  </section>
-
   <section class="task" data-id="gomoku-article-image">
     <header><input type="checkbox"><h3>無限五目並べの記事に、対局中の盤面の画像を足す（任意）</h3><span class="badge b3">P3</span></header>
     <p>2026-11-29 に公開した記事の画像は、冒頭のタイトル画面の絵だけ。本人がポストした結果の画像か、iPhone のスクリーンショットをもらえたら「どんなゲームか」の節に差し込む。</p>
+  </section>
+
+  <section class="task" data-id="og-default-image">
+    <header><input type="checkbox"><h3>カード用の既定の画像（1200×630）を用意する</h3><span class="badge b3">P3</span></header>
+    <p>記事ごとのカード（OGP）は 2026-11-29 に対応した。本文に画像のない記事（AI 対話の全部と、トップページ）は、いまはアイコンの小さいカード（<code>summary</code>）になる。ブログ共通の横長の画像を 1 枚用意し、<code>scripts/build-articles.ts</code> の <code>FALLBACK_IMAGE</code> と <code>index.html</code> を差し替えれば大きいカードにできる。画像は Codex に発注し、本人に見せてから使う。</p>
   </section>
 
   <section class="task" data-id="ga-followup">
@@ -214,6 +208,8 @@
   <section class="task done"><header><input type="checkbox" checked disabled><h3>Google アナリティクス 4 を導入（GA の lsklab アカウントにプロパティを追加、本番のホストでだけ計測）</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>読者向けの「アクセス解析について」のページ（/privacy）と、フッターの案内を追加</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>記事「無限五目並べを公開しました」を公開（対話以外の記事は 2025-07 以来）</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>記事「LifeLoopOps を提唱しました」を公開（Muse のまとめは連絡板で受け取り。未公開のプロダクト名、勤務の記録、第三者の名前は載せていない）</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>記事ごとのカード（OGP）に対応。X などに記事の URL を貼ると、タイトル、説明、画像が出る</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>AI 対話「ガチャのキャッシュ」はお蔵入りに決定</h3><span class="badge bd">DONE</span></header></section>
 
   <h2>完了済み（2026-10-23）</h2>
