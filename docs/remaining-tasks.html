@@ -46,7 +46,7 @@
 <body>
 <main>
   <h1>ブログ（blog.lsklab.com）残タスク</h1>
-  <p class="meta">最終更新: 2026-10-23 ／ チェック状態はこのブラウザ内のみに保存されます</p>
+  <p class="meta">最終更新: 2026-11-29 ／ チェック状態はこのブラウザ内のみに保存されます</p>
 
   <div class="notice">
     このファイルは公開リポジトリ（github.com/letsspeak/blog）に置く前提で書いています。
@@ -54,21 +54,24 @@
     バケット名と CloudFront の設定は既に <code>.github/workflows/</code> で公開済みの範囲のみ言及しています。
   </div>
 
-  <h2>現状サマリ（2026-10-23 対応後）</h2>
+  <h2>現状サマリ（2026-11-29 時点）</h2>
   <table>
     <tr><th>項目</th><th>状態</th></tr>
     <tr><td>本番サイト</td><td class="ok">正常。TLS 証明書は ACM で自動更新済み（期限 2027-05-02）</td></tr>
-    <tr><td>デプロイ</td><td class="ok">2026-10-23 に push 済み。Actions 成功、本番の JS/CSS ハッシュがローカルビルドと一致</td></tr>
+    <tr><td>デプロイ</td><td class="ok">2026-11-29 に push 済み。Actions 成功、本番に新しいコードと記事が出ているのを確認</td></tr>
+    <tr><td>アクセス解析</td><td class="ok">Google アナリティクス 4 を 2026-11-29 に導入。本番からのアクセスが GA のリアルタイム画面に届くのを確認</td></tr>
+    <tr><td>記事</td><td class="ok">公開中 9 本（通常の記事 4 本、AI 対話 5 本）</td></tr>
     <tr><td>gh CLI</td><td class="ok">再認証済み。Secrets 3 件の設定を確認</td></tr>
     <tr><td><code>npm run build</code> / <code>lint</code> / <code>typecheck</code></td><td class="ok">すべて成功</td></tr>
-    <tr><td>依存関係</td><td class="ok">Vite 8 / React 19 / react-router 7 / Tailwind 4（CSS ファースト設定） / marked 18 / ESLint 9.39。npm audit 0 件</td></tr>
+    <tr><td>依存関係</td><td class="ok">Vite 8 / React 19 / react-router 7 / Tailwind 4（CSS ファースト設定） / marked 18 / ESLint 9.39。npm audit は 2026-11-29 時点で moderate 7 件（lint 用の開発依存のみ。下のタスク参照）</td></tr>
     <tr><td>秘密情報の管理</td><td class="ok"><code>.env.aws*</code>（テンプレート以外）は gitignore 済み</td></tr>
   </table>
 
   <h2>未完了</h2>
 
   <section class="task" data-id="iam-rotate">
-    <header><input type="checkbox"><h3>デプロイ用 IAM アクセスキーのローテーション（期限: 2026-11-30）</h3><span class="badge b1">P1</span></header>
+    <header><input type="checkbox"><h3>デプロイ用 IAM アクセスキーのローテーション（期限: 2026-11-30、最優先）</h3><span class="badge b1">P1</span></header>
+    <p><span class="label">状況（2026-11-29）:</span>未着手。期限は翌日。鍵の発行は本人が行う（Claude Code は鍵を作らない、見ない）。</p>
     <p><span class="label">背景:</span>GitHub Secrets の <code>AWS_ACCESS_KEY_ID</code> / <code>AWS_SECRET_ACCESS_KEY</code> は 2025-06-16 に設定されてから更新されていない。</p>
     <p><span class="label">手順:</span></p>
     <ul>
@@ -81,17 +84,45 @@
   </section>
 
 
+  <section class="task" data-id="lifeloopops-article">
+    <header><input type="checkbox"><h3>LifeLoopOps の提唱と進捗の記事を書く（Muse の返事待ち）</h3><span class="badge b2">P2</span></header>
+    <p><span class="label">依頼（2026-11-29）:</span>Muse と進めている LifeLoopOps の提唱と進捗を記事にする。参考は <a href="https://lifeloopops.github.io/ja.html">lifeloopops.github.io</a> と、Muse の共有ページ「10日でやったことのまとめ」。</p>
+    <p><span class="label">状況:</span>lifeloopops.github.io は英語版・日本語版とも読めた。Muse の共有ページは、ログインしていないブラウザでは本文が出ず読めていない。本文を連絡板に貼ってもらうよう Muse に依頼済み（連絡板の Issue #12）。</p>
+    <ul>
+      <li>Issue #12 に返事が来たら、受け取りのコメントを付けて閉じ、下書きを <code>drafts/articles/</code> に書く。</li>
+      <li>公開のブログに書かない項目（未公開のプロダクト名、第三者の名前、呼び名）を本人に確かめる。</li>
+      <li>無限五目並べの記事の「別の記事であらためて書きます」から、この記事へリンクを張る。</li>
+    </ul>
+  </section>
 
+  <section class="task" data-id="gomoku-article-image">
+    <header><input type="checkbox"><h3>無限五目並べの記事に、対局中の盤面の画像を足す（任意）</h3><span class="badge b3">P3</span></header>
+    <p>2026-11-29 に公開した記事の画像は、冒頭のタイトル画面の絵だけ。本人がポストした結果の画像か、iPhone のスクリーンショットをもらえたら「どんなゲームか」の節に差し込む。</p>
+  </section>
+
+  <section class="task" data-id="ga-followup">
+    <header><input type="checkbox"><h3>GA の導入後の確認と手直し</h3><span class="badge b3">P3</span></header>
+    <ul>
+      <li>数日後に、GA の標準レポートに記事ごとの閲覧数が出ているか見る（反映まで最長 48 時間）。</li>
+      <li>記事のタイトルは読み込みのあとで付くため、GA には全ページが同じタイトルで届く。いまは URL で見分ける。気になれば、タイトルが付いてからページ表示を送る形に直す（自動のページ表示と二重にならないよう、GA 側の「ブラウザの履歴イベントに基づくページの変更」を切る）。</li>
+      <li>他のプロダクトの記事を足すなど、計測の内容を変えたら <code>/privacy</code> の文面も直す。</li>
+    </ul>
+  </section>
+
+  <section class="task" data-id="audit-minimatch">
+    <header><input type="checkbox"><h3>npm audit の moderate 7 件を解消する</h3><span class="badge b3">P3</span></header>
+    <p>2026-11-29 時点で <code>minimatch</code> の DoS の指摘が 7 件（すべて <code>typescript-eslint</code> 経由の開発依存。公開されるサイトには含まれない）。<code>npm audit fix</code> で直る見込み。直したら lint、typecheck、build を通して確かめる。</p>
+  </section>
 
   <section class="task" data-id="eslint10">
     <header><input type="checkbox"><h3>ESLint 10 への更新（上流待ち）</h3><span class="badge b3">P3</span></header>
-    <p><span class="label">ブロッカー:</span><code>eslint-plugin-react</code> の peerDependencies が <code>eslint ^9.7</code> までで、2026-10-23 時点では <code>npm install eslint@10</code> が ERESOLVE で失敗する。対応版が出たら <code>eslint</code> と <code>@eslint/js</code> を 10 系に上げる。確認コマンド: <code>npm view eslint-plugin-react peerDependencies.eslint</code></p>
+    <p><span class="label">ブロッカー:</span><code>eslint-plugin-react</code> の peerDependencies が <code>eslint ^9.7</code> までで、2026-10-23 時点では <code>npm install eslint@10</code> が ERESOLVE で失敗する（2026-11-29 に見直しても peerDependencies は <code>^9.7</code> までのまま）。対応版が出たら <code>eslint</code> と <code>@eslint/js</code> を 10 系に上げる。確認コマンド: <code>npm view eslint-plugin-react peerDependencies.eslint</code></p>
   </section>
 
 
   <section class="task" data-id="ts7">
     <header><input type="checkbox"><h3>TypeScript 7 / @types/node 26 への更新は様子見</h3><span class="badge b3">P3</span></header>
-    <p>TypeScript 7 は Go 実装への移行版。2026-10-23 時点で typescript-eslint の対応範囲が <code>&lt;6.1.0</code> のため上げられない。確認コマンド: <code>npm view typescript-eslint peerDependencies.typescript</code>。@types/node は Actions の Node 22 に合わせて 22 系のまま運用する。</p>
+    <p>TypeScript 7 は Go 実装への移行版。2026-10-23 時点で typescript-eslint の対応範囲が <code>&lt;6.1.0</code> のため上げられない（2026-11-29 に見直しても変わらず）。確認コマンド: <code>npm view typescript-eslint peerDependencies.typescript</code>。@types/node は Actions の Node 22 に合わせて 22 系のまま運用する。</p>
   </section>
 
 
@@ -116,7 +147,7 @@
 
   <section class="task" data-id="beyond-tech">
     <header><input type="checkbox"><h3>技術以外のテーマも扱えるブログにする</h3><span class="badge b2">P2</span></header>
-    <p><span class="label">背景:</span>現状はサイト名・説明文・README が「Tech Blog」前提になっている。</p>
+    <p><span class="label">背景:</span>現状はサイト名・説明文・README が「Tech Blog」前提になっている。2026-11-29 からプロダクトの紹介記事も載せ始めたので、サイト名の見直しは GA のプロパティ名（letsspeak&apos;s Tech Blog）と <code>/privacy</code> のタイトルにも及ぶ。</p>
     <ul>
       <li>サイト名と説明文（<code>src/components/Layout.tsx</code>、<code>src/pages/Home.tsx</code>、<code>index.html</code> の title）を見直す。</li>
       <li>front-matter の <code>tags</code> に加えて <code>category</code> を導入し、トップで分類・絞り込みできるようにする（<code>scripts/build-articles.ts</code> と <code>posts-index.json</code> の拡張）。</li>
@@ -135,7 +166,7 @@
   </section>
 
   <section class="task" data-id="ai-dialogue">
-    <header><input type="checkbox"><h3>AI との対話内容をコンテンツとして掲載する（残り 6 本）</h3><span class="badge b2">P2</span></header>
+    <header><input type="checkbox"><h3>AI との対話内容をコンテンツとして掲載する（残り 5 本）</h3><span class="badge b2">P2</span></header>
     <p><span class="label">方針（2026-10-23 決定）:</span>対話の発言は編集せず原文のまま公開し、読みやすさは見せ方（要約・読みどころ・発言者アイコン付きの吹き出し）で作る。AI 対話の学習素材としても使えるよう、元ログの Markdown も同じ URL 配下で配信する。</p>
     <p><span class="label">仕組み（実装済み）:</span><code>npx tsx scripts/import-chatgpt-share.ts --url ... --date ... --slug ...</code> で記事 Markdown を生成し、冒頭のコメントを要約と読みどころに置き換える。詳細は README と CLAUDE.md。</p>
     <p><span class="label">1 本目:</span>「AI時代の技術力は「影」なのか」を 2026-10-23 に公開（<code>/posts/2026-08/2026-08-09-ai-era-engineering-skill</code>）。</p>
@@ -143,37 +174,47 @@
     <p><span class="label">3 本目:</span>「AIとの並走コーディングは「輪郭を定義する作業」」を 2026-10-27 に公開。</p>
     <p><span class="label">4 本目:</span>「予測力の格差と資本主義、そしてAIがキモい話」を 2026-11-10 に公開。</p>
     <p><span class="label">5 本目:</span>「f を保存するか、x から毎回考えるか。推論コストが 1/1000 になる世界の API」を 2026-11-20 に公開（2026-11-19 の新しいツイートから。候補リスト外なので残り本数は変わらず）。グラフ描画の脱線 10 ターンは <code>::: omitted</code> で省略し、冒頭に引用ツイートをカード表示。</p>
-    <p><span class="label">進め方（2026-10-23 決定）:</span>残り 9 本の下書きは <code>drafts/articles/</code>（git 管理外）に用意済み。要約・読みどころ・精査メモの必須対応まで反映してある。記事日付は元ツイートの日付。1 日 1 本の順でレビューして公開する。残りの順番: ガチャのキャッシュ → TSMC 2nm → 映像配信 → 江戸幕府と欧州 → 音楽と進化的適応（2026-10-29 に一度保留、後ろへ回した） → 有利区間（題材の判断込み）。</p>
+    <p><span class="label">残り（2026-11-29 時点、5 本）:</span>下書きは <code>drafts/articles/</code>（git 管理外）にある。1 日 1 本の順でプレビューに出し、本人が「公開」と言ったら main に入れる。記事日付は元ツイートの日付。</p>
+    <ul>
+      <li>次: TSMC 2nm（2026-05-03「AIの進化の源泉は人類文明そのものにあった」）</li>
+      <li>映像配信（2025-08-12）</li>
+      <li>江戸幕府と欧州（2026-08-12）。私人の X 投稿の URL と逐語引用の匿名化が必須</li>
+      <li>音楽と進化的適応（2026-05-03）。2026-10-29 に「内容が重い」で一度保留し、後ろへ回した</li>
+      <li>有利区間（2025-12-20）。ギャンブルが題材なので、載せるかどうかの判断から</li>
+    </ul>
+    <p><span class="label">公開しないもの:</span>「ガチャのキャッシュ」（2026-01-19）は、プレビューまで出したうえで 2026-11-29 にお蔵入り（内容がブログに適していない）。「番組出演者特定」（2025-09-22）は精査の時点で見送り。</p>
+    <p><span class="label">書き方（2026-11-20 に追加）:</span>序文は 1 段落と短い注記だけにし、読みどころの箇条書きは付けない。長い脱線は <code>::: omitted</code> で省略してよい。引用ツイートが起点の回は、冒頭にツイート風カードを置く。</p>
     <p><span class="label">1 本あたりの手順:</span></p>
     <ul>
-      <li>取り込みスクリプトで生成し、要約と読みどころを書く。</li>
-      <li>精査メモ（<code>drafts/ai-dialogues/REVIEW.md</code>、非公開）の必須対応だけ反映する。江戸幕府の回は私人の X 投稿の URL と逐語引用の匿名化が必須。番組出演者特定は見送り。</li>
+      <li>取り込みスクリプトで生成し、短い序文と注記を書く。</li>
+      <li>精査メモ（<code>drafts/ai-dialogues/REVIEW.md</code>、非公開）の必須対応だけ反映する。</li>
       <li>長い回（有利区間、映像配信、江戸幕府）は吹き出しの折りたたみなど見せ方の追加を検討する。</li>
     </ul>
     <p><span class="label">候補（@letsspeak の過去ツイートから収集、2026-10-23 時点で全リンク有効）:</span></p>
     <table>
       <tr><th>投稿日</th><th>ツイート本文 / チャットの題名</th><th>リンク</th></tr>
-      <tr><td>2026-08-25</td><td>AIがキモイ話</td><td><a href="https://chatgpt.com/share/6a8ce131-3db8-83e8-a912-66df10b2ee79">共有</a> ／ <a href="https://x.com/letsspeak/status/2092046010482860037">ツイート</a></td></tr>
+      <tr><td>2026-08-25</td><td>AIがキモイ話（公開済み）</td><td><a href="https://chatgpt.com/share/6a8ce131-3db8-83e8-a912-66df10b2ee79">共有</a> ／ <a href="https://x.com/letsspeak/status/2092046010482860037">ツイート</a></td></tr>
       <tr><td>2026-11-19</td><td>fとxの対比の話（API を固定するか AI に毎回考えさせるか。公開済み）</td><td><a href="https://chatgpt.com/share/6aff2c15-d18c-83ee-8318-2baee163f534">共有</a> ／ <a href="https://x.com/letsspeak/status/2123462604396069265">ツイート</a></td></tr>
       <tr><td>2026-08-12</td><td>江戸幕府と欧州の違いが何故生まれたのかに関する考察（スレッド: 「なーるほど」「そしてゴーストへ 酔うと会話が捗るな」）</td><td><a href="https://chatgpt.com/share/6a7c7afe-a66c-83ee-8a27-b4531a568988">共有</a> ／ <a href="https://x.com/letsspeak/status/2087538606433022449">ツイート</a></td></tr>
-      <tr><td>2026-08-09</td><td>AI時代の技術力について（最初の 1 本の候補）</td><td><a href="https://chatgpt.com/share/6a788314-49cc-83e8-8789-bf8931205e70">共有</a> ／ <a href="https://x.com/letsspeak/status/2086447447870709859">ツイート</a></td></tr>
+      <tr><td>2026-08-09</td><td>AI時代の技術力について（公開済み）</td><td><a href="https://chatgpt.com/share/6a788314-49cc-83e8-8789-bf8931205e70">共有</a> ／ <a href="https://x.com/letsspeak/status/2086447447870709859">ツイート</a></td></tr>
       <tr><td>2026-05-03</td><td>音楽の同期性や調律の話題から、AIの脆さを補った未来の形など（題名: 音楽と進化的適応。続き「そして宇宙の外へ」）</td><td><a href="https://chatgpt.com/share/69f7b67a-ec20-83a4-b922-4a72ccb65893">共有</a> ／ <a href="https://x.com/letsspeak/status/2051043776156803498">ツイート</a></td></tr>
       <tr><td>2026-05-03</td><td>AIの進化の源泉は人類文明そのものにあったことを確認できた</td><td><a href="https://chatgpt.com/share/69f741ac-3908-83a5-8d5c-3cb05f6a1286">共有</a> ／ <a href="https://x.com/letsspeak/status/2050918044504097245">ツイート</a></td></tr>
-      <tr><td>2026-01-19</td><td>（本文なし）題名: iPhoneゲームのキャッシュ解析</td><td><a href="https://chatgpt.com/share/696e4fcc-cca4-8001-8a2c-735d20499981">共有</a> ／ <a href="https://x.com/letsspeak/status/2013274774546333745">ツイート</a></td></tr>
+      <tr><td>2026-01-19</td><td>（本文なし）題名: iPhoneゲームのキャッシュ解析（お蔵入り）</td><td><a href="https://chatgpt.com/share/696e4fcc-cca4-8001-8a2c-735d20499981">共有</a> ／ <a href="https://x.com/letsspeak/status/2013274774546333745">ツイート</a></td></tr>
       <tr><td>2025-12-20</td><td>パチンコスロットの断片的な知識について有識者とやっと交換出来た（題名: 有利区間開始仕組み）</td><td><a href="https://chatgpt.com/share/6946b899-c67c-8001-8414-391e2fe5cd70">共有</a> ／ <a href="https://x.com/letsspeak/status/2002392729196634284">ツイート</a></td></tr>
-      <tr><td>2025-10-14</td><td>コーディングと次元についてチャッピーとお話しした記録（題名: AIとの並走コーディング）</td><td><a href="https://chatgpt.com/share/68ee5eee-3090-8001-80ad-ae0259c59d75">共有</a> ／ <a href="https://x.com/letsspeak/status/1978106885753520294">ツイート</a></td></tr>
-      <tr><td>2025-09-22</td><td>今日のチャッピー（題名: 番組出演者特定）</td><td><a href="https://chatgpt.com/share/68d12fb6-21b4-8001-9e11-f7ff3fa2510d">共有</a> ／ <a href="https://x.com/letsspeak/status/1970084491516674338">ツイート</a></td></tr>
+      <tr><td>2025-10-14</td><td>コーディングと次元についてチャッピーとお話しした記録（題名: AIとの並走コーディング。公開済み）</td><td><a href="https://chatgpt.com/share/68ee5eee-3090-8001-80ad-ae0259c59d75">共有</a> ／ <a href="https://x.com/letsspeak/status/1978106885753520294">ツイート</a></td></tr>
+      <tr><td>2025-09-22</td><td>今日のチャッピー（題名: 番組出演者特定。見送り）</td><td><a href="https://chatgpt.com/share/68d12fb6-21b4-8001-9e11-f7ff3fa2510d">共有</a> ／ <a href="https://x.com/letsspeak/status/1970084491516674338">ツイート</a></td></tr>
       <tr><td>2025-08-12</td><td>久しぶりに色々調べてもらった（題名: 映像配信ツールの仕組み）</td><td><a href="https://chatgpt.com/share/689b3520-1b84-8001-8bca-9e6b9e6b428d">共有</a> ／ <a href="https://x.com/letsspeak/status/1955247234490175779">ツイート</a></td></tr>
-      <tr><td>2025-08-12</td><td>チャッピーにコードの差異教えてもらった（題名: 差異の洗い出し）</td><td><a href="https://chatgpt.com/share/689b2c8e-c960-8001-b769-32bd62bde423">共有</a> ／ <a href="https://x.com/letsspeak/status/1955238018102726883">ツイート</a></td></tr>
+      <tr><td>2025-08-12</td><td>チャッピーにコードの差異教えてもらった（題名: 差異の洗い出し。公開済み）</td><td><a href="https://chatgpt.com/share/689b2c8e-c960-8001-b769-32bd62bde423">共有</a> ／ <a href="https://x.com/letsspeak/status/1955238018102726883">ツイート</a></td></tr>
     </table>
     <p><span class="label">補足:</span>2026-08-12 のツイート「AIとの会話ログが新時代のまとめブログになる」がこの企画のコンセプトに近い。2025-07 以前には共有リンク付きの投稿は見つからなかった。</p>
-    <p><span class="label">精査状況（2026-10-23）:</span>11 本の本文を取得して公開可否を精査済み。結果は <code>drafts/ai-dialogues/REVIEW.md</code>（git 管理外・非公開）。そのまま公開可 3 本、加工すれば公開可 7 本、見送り 1 本（番組出演者特定）。全本共通で ChatGPT 内部マークアップの除去と「AI の発言は未検証」の免責が必要。</p>
-    <ul>
-      <li>加工方針を決める: 要約+抜粋か、全文を対話形式で整形するか。個人情報や文脈依存の発言は削る。</li>
-      <li>対話を Markdown で表現する書式を決める（例: 発言者見出し付きの引用ブロック、または専用の HTML クラス）。<code>marked</code> の拡張で <code>:::speaker</code> のような独自記法を変換する方法もある。</li>
-      <li>最初の 1 本を上記リンクから作り、書式と見た目をレビューしてから横展開する。</li>
-    </ul>
+    <p><span class="label">精査状況（2026-10-23）:</span>11 本の本文を取得して公開可否を精査済み。結果は <code>drafts/ai-dialogues/REVIEW.md</code>（git 管理外・非公開）。そのまま公開可 3 本、加工すれば公開可 7 本、見送り 1 本（番組出演者特定）。加工方針、対話の書式、最初の 1 本のレビューは済んでいる。全本共通で ChatGPT 内部マークアップの除去と「AI の発言は未検証」の免責が必要。</p>
   </section>
+
+  <h2>完了済み（2026-11-29）</h2>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>Google アナリティクス 4 を導入（GA の lsklab アカウントにプロパティを追加、本番のホストでだけ計測）</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>読者向けの「アクセス解析について」のページ（/privacy）と、フッターの案内を追加</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>記事「無限五目並べを公開しました」を公開（対話以外の記事は 2025-07 以来）</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>AI 対話「ガチャのキャッシュ」はお蔵入りに決定</h3><span class="badge bd">DONE</span></header></section>
 
   <h2>完了済み（2026-10-23）</h2>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>Actions のアクションを Node 24 対応版（checkout v7 / setup-node v7 / configure-aws-credentials v6）に更新</h3><span class="badge bd">DONE</span></header></section>
