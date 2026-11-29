@@ -62,7 +62,7 @@ case "${1:-}" in
     umask 077
     tmp="$(mktemp "$ROOT/.env.aws.deploy.XXXXXX")"
     {
-      echo "# デプロイ用ユーザー（$USER_NAME）の認証情報。$(date +%Y-%m-%d) に入れ替え"
+      echo "# デプロイ用ユーザー（${USER_NAME}）の認証情報。$(date +%Y-%m-%d) に入れ替え"
       echo "AWS_ACCESS_KEY_ID=$new_id"
       echo "AWS_SECRET_ACCESS_KEY=$new_secret"
       echo "AWS_DEFAULT_REGION=${region:-ap-northeast-1}"
