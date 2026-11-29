@@ -128,7 +128,7 @@ const SHELL = "dist/index.html";
 const SHARE_DST = "dist/posts";
 const FALLBACK_IMAGE = "/images/characters/letsspeak.png";
 
-type ShareInfo = { rel: string; slug: string; title: string; description: string; image: string | null };
+type ShareInfo = { rel: string; slug: string; title: string; date: string; description: string; image: string | null };
 
 function escapeAttr(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -187,6 +187,30 @@ async function writeSharePages(infos: ShareInfo[]): Promise<void> {
   }
 }
 
+// 検索エンジン向けの sitemap.xml（トップ、記事、アクセス解析についてのページ）。
+// public/robots.txt から参照している
+async function writeSitemap(infos: ShareInfo[]): Promise<void> {
+  try {
+    await fs.access(SHELL);
+  } catch {
+    return; // vite build の前は書き出さない
+  }
+  const posts = [...infos].sort((a, b) => b.date.localeCompare(a.date));
+  const latest = posts[0]?.date;
+  const entry = (loc: string, lastmod?: string) =>
+    `  <url><loc>${escapeAttr(loc)}</loc>${lastmod ? `<lastmod>${escapeAttr(lastmod)}</lastmod>` : ""}</url>`;
+  const xml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    entry(`${SITE_URL}/`, latest),
+    ...posts.map(p => entry(`${SITE_URL}/posts/${p.rel}/${p.slug}`, /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : undefined)),
+    entry(`${SITE_URL}/privacy`),
+    "</urlset>",
+    "",
+  ].join("\n");
+  await fs.writeFile("dist/sitemap.xml", xml);
+}
+
 (async () => {
   try {
     const mdFiles = (await walk(SRC)).filter(f => f.endsWith(".md"));
@@ -238,6 +262,7 @@ async function writeSharePages(infos: ShareInfo[]): Promise<void> {
           rel,
           slug,
           title: meta.title,
+          date: meta.date,
           description: data.description ? String(data.description) : describe(html),
           image: data.image ? String(data.image) : firstImage(html),
         });
@@ -249,6 +274,7 @@ async function writeSharePages(infos: ShareInfo[]): Promise<void> {
     await fs.writeFile(INDEX, JSON.stringify(index, null, 2));
     await fs.writeFile(DEV_INDEX, JSON.stringify(index, null, 2));
     await writeSharePages(shareInfos);
+    await writeSitemap(shareInfos);
     console.log(`Successfully processed ${mdFiles.length} markdown files`);
   } catch (error) {
     console.error("Fatal error:", error);
