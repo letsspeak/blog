@@ -65,7 +65,7 @@
     <tr><td>デプロイ用の鍵</td><td class="ok">2026-11-29 に入れ替え済み。次の入れ替えの目安は 2027-11</td></tr>
     <tr><td>gh CLI</td><td class="ok">再認証済み。Secrets 3 件の設定を確認</td></tr>
     <tr><td><code>npm run build</code> / <code>lint</code> / <code>typecheck</code></td><td class="ok">すべて成功</td></tr>
-    <tr><td>依存関係</td><td class="ok">Vite 8 / React 19 / react-router 7 / Tailwind 4（CSS ファースト設定） / marked 18 / ESLint 9.39。npm audit は 2026-11-29 時点で moderate 7 件（lint 用の開発依存のみ。下のタスク参照）</td></tr>
+    <tr><td>依存関係</td><td class="ok">Vite 8 / React 19 / react-router 7 / Tailwind 4（CSS ファースト設定） / marked 18 / ESLint 9.39。npm audit 0 件（2026-11-29 に解消）</td></tr>
     <tr><td>秘密情報の管理</td><td class="ok"><code>.env.aws*</code>（テンプレート以外）は gitignore 済み</td></tr>
   </table>
 
@@ -157,6 +157,11 @@
     <p>記事ごとのカード（OGP）は 2026-11-29 に対応した。本文に画像のない記事（AI 対話の全部と、トップページ）は、いまはアイコンの小さいカード（<code>summary</code>）になる。ブログ共通の横長の画像を 1 枚用意し、<code>scripts/build-articles.ts</code> の <code>FALLBACK_IMAGE</code> と <code>index.html</code> を差し替えれば大きいカードにできる。画像は Codex に発注し、本人に見せてから使う。</p>
   </section>
 
+  <section class="task" data-id="search-console">
+    <header><input type="checkbox"><h3>Google Search Console に登録する（本人の作業）</h3><span class="badge b3">P3</span></header>
+    <p>robots.txt と sitemap.xml は 2026-11-29 に置いた。検索に載り具合を見たいなら、本人が Search Console にサイトを登録し、<code>https://blog.lsklab.com/sitemap.xml</code> を送信する。</p>
+  </section>
+
   <section class="task" data-id="ga-followup">
     <header><input type="checkbox"><h3>GA の導入後の確認と手直し</h3><span class="badge b3">P3</span></header>
     <ul>
@@ -164,21 +169,6 @@
       <li>記事の URL を直接開いたときは、GA に記事のタイトルが届く（カード対応で、HTML にタイトルが最初から入ったため）。トップから記事へ移ったときは、移る前のタイトルのまま届く。レポートは URL で見分ければ足りる。気になれば、タイトルが付いてからページ表示を送る形に直す（二重に数えないよう、GA 側の「ブラウザの履歴イベントに基づくページの変更」を切る）。</li>
       <li>送るものを増やすなど、計測の内容を変えたら <code>/privacy</code> の文面も直す。</li>
     </ul>
-  </section>
-
-  <section class="task" data-id="seo-basics">
-    <header><input type="checkbox"><h3>robots.txt と sitemap.xml を置く</h3><span class="badge b3">P3</span></header>
-    <p>どちらも用意しておらず、取りにいくとトップと同じ HTML が返る（2026-11-29 に確認）。検索に載せたいなら、<code>public/robots.txt</code> を置き、<code>scripts/build-articles.ts</code> で記事一覧から <code>sitemap.xml</code> を書き出す。あわせて Google Search Console への登録を本人が行う。</p>
-  </section>
-
-  <section class="task" data-id="readme-sync">
-    <header><input type="checkbox"><h3>README を 2026-11-29 の変更に合わせる</h3><span class="badge b3">P3</span></header>
-    <p>CLAUDE.md には書いたが、README にはまだない: アクセス解析（GA4 と <code>/privacy</code>）、記事ごとのカード（front-matter の <code>description</code> と <code>image</code>）、鍵の入れ替えスクリプト、キャッシュの指定。</p>
-  </section>
-
-  <section class="task" data-id="audit-minimatch">
-    <header><input type="checkbox"><h3>npm audit の moderate 7 件を解消する</h3><span class="badge b3">P3</span></header>
-    <p>2026-11-29 時点で <code>minimatch</code> の DoS の指摘が 7 件（すべて <code>typescript-eslint</code> 経由の開発依存。公開されるサイトには含まれない）。<code>npm audit fix</code> で直る見込み。直したら lint、typecheck、build を通して確かめる。</p>
   </section>
 
   <section class="task" data-id="redesign">
@@ -228,6 +218,9 @@
   <section class="task done"><header><input type="checkbox" checked disabled><h3>記事「LifeLoopOps を提唱しました」を公開（Muse のまとめは連絡板で受け取り。未公開のプロダクト名、勤務の記録、第三者の名前は載せていない）</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>記事ごとのカード（OGP）に対応。X などに記事の URL を貼ると、タイトル、説明、画像が出る</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>記事を足しても読者のブラウザに古い記事一覧が 1 時間残る不具合を修正（HTML と記事一覧は毎回確かめさせる）</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>robots.txt と sitemap.xml を追加（Google Search Console への登録は本人の作業として残る）</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>npm audit fix で moderate 7 件を解消（0 件）</h3><span class="badge bd">DONE</span></header></section>
+  <section class="task done"><header><input type="checkbox" checked disabled><h3>README を GA、カード、キャッシュ、鍵の入れ替えに合わせて更新</h3><span class="badge bd">DONE</span></header></section>
   <section class="task done"><header><input type="checkbox" checked disabled><h3>AI 対話「ガチャのキャッシュ」はお蔵入りに決定</h3><span class="badge bd">DONE</span></header></section>
 
   <h2>完了済み（2026-10-23）</h2>

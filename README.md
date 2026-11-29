@@ -50,6 +50,20 @@ npm run build
 ### デプロイ
 `main`ブランチへのpushで自動的にAWS S3にデプロイされます。
 
+- HTML、記事一覧の JSON、画像は、ブラウザが毎回サーバーに確かめる指定（`max-age=0, s-maxage=3600`）で配ります。記事を足すと、開き直すだけで反映されます。JS と CSS はファイル名に版が入るので長く持たせます
+- 記事ごとのカード用ページは拡張子のない HTML なので、ワークフローの中で `Content-Type: text/html` を指定して別に上げています
+- `robots.txt` は `public/` に置き、`sitemap.xml` はビルドで記事一覧から書き出します
+
+### デプロイ用アクセスキーの入れ替え
+年に 1 回を目安に入れ替えます。鍵の値は画面に出ません。
+
+```bash
+scripts/rotate-deploy-key.sh status      # いまの鍵を見る
+scripts/rotate-deploy-key.sh create      # 新しい鍵を作り、GitHub Secrets と .env.aws.deploy に入れる
+# main に push してデプロイが通るのを確かめてから
+scripts/rotate-deploy-key.sh delete-old  # 古い鍵を消す
+```
+
 ### 開発時のトラブルシューティング
 
 #### 記事が反映されない場合
@@ -87,6 +101,11 @@ date: "2025-06-15"
 tags: [tag1, tag2, tag3]
 ---
 ```
+
+任意で `description`（カードと検索結果に出る説明文）と `image`（カードの画像。`/images/...` のパス）を書けます。書かなければ、説明は最初の段落、画像は本文の最初の画像になります。
+
+### SNS のカード（OGP）
+X や Slack に記事の URL を貼ったときのカードは、ビルドで作る記事ごとのページ（`dist/posts/YYYY-MM/<slug>`）から読まれます。公開の前に、このファイルの `og:title`、`og:description`、`og:image` を見て確かめてください。本文に画像がある記事は大きいカード、ない記事はアイコンの小さいカードになります。
 
 ## 📸 画像をブログ記事に貼る方法
 
@@ -182,7 +201,7 @@ npx tsx scripts/import-chatgpt-share.ts \
   --date 2026-08-09 --slug my-dialogue --title "記事タイトル" --tags ai-dialogue,chatgpt
 ```
 
-生成された `articles/YYYY-MM/YYYY-MM-DD-<slug>.md` の冒頭コメントを要約と読みどころに置き換えれば完成です。
+生成された `articles/YYYY-MM/YYYY-MM-DD-<slug>.md` の冒頭コメントを短い序文と注記に置き換えれば完成です。
 本文は `::: user` / `::: assistant` ブロックで、ビルド時に発言者アイコン付きの吹き出しになります。
 元ログの Markdown は `/articles/YYYY-MM/<slug>.md` でも配信されます。
 
@@ -191,6 +210,14 @@ npx tsx scripts/import-chatgpt-share.ts \
 - ChatGPT の UI ウィジェット（出典マーカー、リンク、グラフなど）は素の Markdown に戻します。グラフは数値の表になります
 - `\[ ... \]` / `\( ... \)` の LaTeX は KaTeX で描画されます
 - 記事冒頭に元ツイートを見せたいときは `<figure class="tweet-card">` を使います（例: `articles/2026-11/2026-11-19-f-vs-x-contrast.md`）
+
+## 📊 アクセス解析
+
+Google アナリティクス 4 を使っています（GA のアカウント `lsklab`、プロパティ `letsspeak's Tech Blog`）。
+
+- `src/analytics.ts` が、本番のホスト（blog.lsklab.com）で開かれたときだけタグを読み込みます。手元の開発やプレビューでは何も送りません
+- 送るのは GA が自動で集めるものだけです（ページの表示、スクロール、外部リンクのクリックなど）
+- 読者向けの説明は `/privacy`（`src/pages/Privacy.tsx`）にあり、フッターから案内しています。計測の内容を変えたら、このページも直します
 
 ## 🎨 デザインシステム
 
