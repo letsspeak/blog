@@ -58,6 +58,11 @@ This is a static blog built as a React SPA with a custom Markdown processing pip
 - GA side: account `lsklab`, property `letsspeak's Tech Blog`, stream `blog.lsklab.com`, measurement ID `G-EF9WNS88ZT`
 - The reader-facing notice is `/privacy` (`src/pages/Privacy.tsx`), linked from the footer. When what is measured changes, update that page in the same change
 
+### Usage Numbers (pulse)
+- `pulse/blog.yml` is this blog's definition for pulse (the owner's cross-product usage dashboard, a separate repository). This repository holds the source of truth; the pulse maintainer copies it in. Do not edit the pulse repository from here
+- What is counted is the owner's decision. Currently: the common GA items plus `article_views` (page views per article, by `pagePath` under `/posts/`). No blog code or custom GA event is involved
+- After changing the file, tell the pulse maintainer. Never rename or reuse an item name; add a new one instead
+
 ### Tech Stack
 - React 18 + TypeScript + Vite
 - Tailwind CSS with Typography plugin
