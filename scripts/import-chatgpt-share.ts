@@ -9,6 +9,7 @@
  * 取得は fetch → curl の順で試す（Node の fetch だと SSR ペイロード無しの殻ページが返ることがある）。
  * --html でブラウザから保存した HTML を直接渡すこともできる。
  */
+import vm from "node:vm";
 import { promises as fs } from "fs";
 import path from "path";
 import { execFileSync } from "child_process";
@@ -133,19 +134,29 @@ function findRootChunk(html: string): string | undefined {
   return chunks.find(c => c.startsWith("["));
 }
 
+// Accept を付けないと、会話の入っていないページが返ることがある
+const HEADERS = { "user-agent": UA, accept: "text/html,application/xhtml+xml", "accept-language": "ja,en;q=0.8" };
+const hasConversation = (html: string) => !!findRootChunk(html) || html.includes('id="octane-conversation-transcript"');
+
 async function fetchShareHtml(url: string): Promise<string> {
-  const res = await fetch(url, { headers: { "user-agent": UA } });
+  const res = await fetch(url, { headers: HEADERS });
   if (!res.ok) throw new Error(`fetch failed: ${res.status}`);
   const html = await res.text();
-  if (findRootChunk(html)) return html;
-  console.error("fetch returned a page without the SSR payload; retrying with curl");
-  return execFileSync("curl", ["-sL", "-A", UA, url], { encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
+  if (hasConversation(html)) return html;
+  console.error("fetch returned a page without the conversation; retrying with curl");
+  const headerArgs = Object.entries(HEADERS).filter(([k]) => k !== "user-agent").flatMap(([k, v]) => ["-H", `${k}: ${v}`]);
+  return execFileSync("curl", ["-sL", "-A", UA, ...headerArgs, url], { encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
 }
 
 async function main() {
   const html = args.html ? await fs.readFile(args.html, "utf-8") : await fetchShareHtml(args.url);
   const rootChunk = findRootChunk(html);
-  if (!rootChunk) throw new Error("payload not found");
+  if (!rootChunk) {
+    const transcript = readTranscript(html);
+    if (!transcript) throw new Error("payload not found");
+    await writeArticle(transcript.turns, transcript.title, undefined);
+    return;
+  }
   const root = decodeTurbo(JSON.parse(rootChunk));
 
   const mapping = findAll(root, "mapping").find(m => m && typeof m === "object") as Record<string, any> | undefined;
@@ -175,6 +186,145 @@ async function main() {
   }
   if (!turns.length) throw new Error("no turns");
 
+  await writeArticle(turns, shareTitle, firstTime);
+}
+
+type Turn = { role: "user" | "assistant"; text: string };
+
+// ---- 2026-12 以降の共有ページ ----
+// 会話は <script id="octane-conversation-transcript"> の JSON に入っている。
+// アシスタントの発言は生成 UI（カードや図）の形で、同じ中身の Markdown が fallbackMarkdown に付いている。
+// 図（SVG）は Markdown に含まれないので、取り込まれない。
+function readTranscript(html: string): { turns: Turn[]; title: string } | undefined {
+  const m = html.match(/<script id="octane-conversation-transcript" type="application\/json">([\s\S]*?)<\/script>/);
+  if (!m) return undefined;
+  const rows: any[] = JSON.parse(m[1]).rows ?? [];
+  const turns: Turn[] = [];
+  for (const row of rows) {
+    const role = row.frame?.role;
+    if (role === "user") {
+      const images = (row.frame.attachments ?? []).map(() => "（画像）");
+      const text = [...images, row.frame.text ?? ""].join("\n").trim();
+      if (text) turns.push({ role, text: cleanText(text) });
+    } else if (role === "assistant") {
+      const src = row.source ?? {};
+      let text: string = (src.markdown || src.dil?.fallbackMarkdown || "").trim();
+      if (!src.markdown && src.dil) text = restoreFigures(text, src.dil);
+      // fallbackMarkdown では強調の記号がエスケープされている。表示どおりの強調に戻す
+      if (text) turns.push({ role, text: cleanKeepingFigures(text.replace(/\\\*/g, "*")) });
+    }
+  }
+  if (!turns.length) return undefined;
+  const title = (html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "").trim();
+  return { turns, title };
+}
+
+// 戻した SVG の行は、表示用タグの除去（<text> など）にかけない
+function cleanKeepingFigures(text: string): string {
+  const figures: string[] = [];
+  const held = text.replace(/^<svg .*<\/svg>$/gm, svg => `@@figure${figures.push(svg) - 1}@@`);
+  return cleanText(held).replace(/@@figure(\d+)@@/g, (_m, i: string) => figures[Number(i)]);
+}
+
+// ---- 生成 UI の図（SVG）を戻す ----
+// fallbackMarkdown は図を落とすか、ラベルの抜けた SVG にする。生成 UI の描画コード（__dil.jsx(...) の式）を
+// 組み立て直して SVG を作り、図の次に来る文の前に差し込む。
+// 描画コードは共有ページ由来なので、使われている識別子が決まった範囲に収まるときだけ、空の環境で評価する。
+type DilNode = { tag: string; props: Record<string, unknown>; children: unknown[] };
+const DIL_IDENTIFIERS = new Set([
+  "__dil", "jsx", "Fragment", "DIL", "render", "useConstants", "useAppData", "__dilConstants", "__dilModelDataBindings",
+  "__dilSafe", "evaluate", "failureValue", "appData", "opGenui", "modelDataBindings", "Entity", "Cite", "AsyncImage",
+  "GenUI", "issueNewTurn", "onClick", "inline", "underline", "gap", "Array", "from", "length", "map", "Math", "floor",
+  "function", "const", "return", "try", "catch", "null", "true", "false", "undefined",
+]);
+const SVG_CAMEL = new Set(["viewBox", "preserveAspectRatio", "markerWidth", "markerHeight", "refX", "refY", "gradientUnits", "textLength"]);
+
+function dilTree(dil: { code: string; constants?: Record<string, unknown>; appData?: unknown }): DilNode | undefined {
+  // 文字列の中身は見ない。テンプレート文字列は ${...} の式だけを確かめる
+  const bare = dil.code
+    .replace(/"(?:[^"\\]|\\.)*"/g, '""')
+    .replace(/`[^`]*`/g, t => (t.match(/\$\{[^}]*\}/g) ?? []).join(" "));
+  if (bare.includes("'")) return undefined;
+  for (const id of bare.match(/[A-Za-z_$][\w$]*/g) ?? []) {
+    if (!DIL_IDENTIFIERS.has(id) && id.length > 1) return undefined; // 1 文字は map のコールバックの引数
+  }
+  let root: unknown;
+  const jsx = (tag: unknown, props: Record<string, unknown> | null, ...children: unknown[]): unknown => {
+    if (typeof tag === "function") return (tag as () => unknown)();
+    return { tag: String(tag), props: props ?? {}, children: children.flat(Infinity) };
+  };
+  const context = vm.createContext({
+    Math,
+    __dil: { jsx, Fragment: "fragment" },
+    DIL: new Proxy({
+      render: (node: unknown) => { root = node; },
+      useConstants: () => dil.constants ?? {},
+      useAppData: (pick: (d: unknown) => unknown) => pick(dil.appData ?? {}),
+    } as Record<string, unknown>, { get: (t, k) => (k in t ? t[k as string] : String(k)) }),
+  });
+  try {
+    vm.runInContext(dil.code, context, { timeout: 2000 });
+  } catch {
+    return undefined;
+  }
+  return root && typeof root === "object" ? (root as DilNode) : undefined;
+}
+
+const isNode = (c: unknown): c is DilNode => !!c && typeof c === "object" && "tag" in (c as object);
+const escapeXml = (v: unknown) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function svgMarkup(node: DilNode): string {
+  const attrs = Object.entries(node.props)
+    .filter(([k, v]) => k !== "key" && v != null && typeof v !== "object" && typeof v !== "function")
+    .map(([k, v]) => ` ${SVG_CAMEL.has(k) ? k : k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}="${escapeXml(v)}"`)
+    .join("");
+  const extra = node.tag === "svg" ? ' xmlns="http://www.w3.org/2000/svg" style="max-width:520px;display:block;margin:0 auto"' : "";
+  const inner = node.children.map(c => (isNode(c) ? svgMarkup(c) : c == null || c === false ? "" : escapeXml(c))).join("");
+  if (node.tag === "fragment") return inner;
+  return `<${node.tag}${attrs}${extra}>${inner}</${node.tag}>`;
+}
+
+function plainText(node: unknown): string {
+  if (isNode(node)) return node.tag === "svg" ? "" : node.children.map(plainText).join("");
+  return node == null || typeof node === "boolean" ? "" : String(node);
+}
+
+function restoreFigures(markdown: string, dil: { code: string }): string {
+  const tree = dilTree(dil);
+  if (!tree) return markdown;
+  // 文書の順に「図」と「文」を並べる
+  const flow: ({ svg: string } | { text: string })[] = [];
+  const walk = (n: unknown) => {
+    if (!isNode(n)) { const t = plainText(n).trim(); if (t) flow.push({ text: t }); return; }
+    if (n.tag === "svg") { flow.push({ svg: svgMarkup(n) }); return; }
+    n.children.forEach(walk);
+  };
+  walk(tree);
+  if (!flow.some(f => "svg" in f)) return markdown;
+
+  const plain = (line: string) => line.replace(/\\(.)/g, "$1").replace(/\*\*|^#+ |^[-*] |^\d+\. /g, "");
+  // fallbackMarkdown に入っている、ラベルの抜けた SVG は捨てる
+  const lines = markdown.replace(/```svg\n[\s\S]*?```\n?/g, "").split("\n").filter(l => !l.startsWith("<svg "));
+  const out: string[] = [];
+  let cursor = 0;
+  let pending: string[] = [];
+  for (const item of flow) {
+    if ("svg" in item) { pending.push(item.svg); continue; }
+    const head = item.text.slice(0, 24);
+    const at = lines.findIndex((l, i) => i >= cursor && plain(l).includes(head));
+    if (at < 0) continue;
+    if (pending.length) {
+      out.push(...lines.slice(cursor, at), ...pending.flatMap(svg => [svg, ""]));
+      cursor = at;
+      pending = [];
+    }
+  }
+  out.push(...lines.slice(cursor));
+  if (pending.length) out.push("", ...pending.flatMap(svg => [svg, ""]));
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+async function writeArticle(turns: Turn[], shareTitle: string, firstTime: number | undefined) {
   const title = args.title || shareTitle.replace(/^ChatGPT - /, "");
   const tags = (args.tags ? args.tags.split(",") : ["ai-dialogue", "chatgpt"]).map(t => t.trim()).filter(Boolean);
   const dialogueDate = firstTime ? new Date(firstTime * 1000).toISOString().slice(0, 10) : args.date;
